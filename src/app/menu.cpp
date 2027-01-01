@@ -929,6 +929,7 @@ void Menu::draw(int w, int h, float anim) {
     return size * std::min(1.0f, room / std::max(1.0f, measure(t, size, bold)));
   };
   const float tx = panel.left + pad, inner = pw - pad * 2;
+  const bool rtl = hasArabicUiText(widen(p->title));
   float y = panel.top + pad * 0.8f;
   if (retro) {  // brick bars along the top and the bottom
     const float bb = std::max(6.0f, H * 0.022f);
@@ -1087,7 +1088,8 @@ void Menu::draw(int w, int h, float anim) {
       case MenuItem::Toggle: {
         bool on = it.get && it.get();
         float sh = lhBody * 0.62f, sw = sh * 1.9f;
-        RectF sr = rectF(vx - sw, ry + (row - sh) * 0.5f, vx, ry + (row + sh) * 0.5f);
+        RectF sr = rtl ? rectF(tx, ry + (row - sh) * 0.5f, tx + sw, ry + (row + sh) * 0.5f)
+                       : rectF(vx - sw, ry + (row - sh) * 0.5f, vx, ry + (row + sh) * 0.5f);
         if (retro) {
           // a ? block when on, a used block when off
           const float bs = sh * 1.15f;
@@ -1110,7 +1112,8 @@ void Menu::draw(int w, int h, float anim) {
         valRoom = sw + sh * 0.7f;
         if (it.valueText) {  // a note beside the switch (what the setting needs, ...)
           std::wstring note = widen(it.valueText());
-          float right = vx - sw - sh * 0.7f, left = lx + measure(label, sizeBody, sel) + sh;
+          float right = rtl ? tx + sw + sh * 0.7f : vx - sw - sh * 0.7f;
+          float left = rtl ? right : lx + measure(label, sizeBody, sel) + sh;
           float room = std::max(0.0f, right - left);
           float w0 = measure(note, sizeBody, false);
           if (!note.empty() && room > w0 * 0.35f)
@@ -1176,9 +1179,11 @@ void Menu::draw(int w, int h, float anim) {
         break;
     }
     if (retro && sel) col = vcol = rgb(kRetroGold, a);
-    float labelRoom = vx - lx - valRoom - (val.empty() ? 0.0f : measure(val, sizeBody, false) + pad * 0.5f);
-    float labelSize = fit(label, sizeBody, sel, std::max(labelRoom, (vx - lx) * 0.3f));
-    text(label, rectF(lx, ry, vx, ry + row), labelSize, sel, col);
+    float labelRoom = rtl ? (panel.right - pad - tx - valRoom - pad * 0.5f)
+                          : (vx - lx - valRoom - (val.empty() ? 0.0f : measure(val, sizeBody, false) + pad * 0.5f));
+    float labelSize = fit(label, sizeBody, sel, std::max(labelRoom, (rtl ? inner : (vx - lx)) * 0.3f));
+    if (rtl) text(label, rectF(tx + valRoom + pad * 0.5f, ry, panel.right - pad, ry + row), labelSize, sel, col, kAlignTrailing);
+    else text(label, rectF(lx, ry, vx, ry + row), labelSize, sel, col);
     if (!val.empty()) {
       float room = std::max(vx - lx - measure(label, labelSize, sel) - pad * 0.5f, (vx - lx) * 0.25f);
       text(val, rr, fit(val, sizeBody, false, room), false, vcol, kAlignTrailing);
@@ -1224,7 +1229,8 @@ void Menu::draw(int w, int h, float anim) {
     const ColorF hc = capturing ? (retro ? rgb(kRetroGold, a) : withA(accent_, a)) : rgb(L.hint, a);
     float ly = fy + lhHelp * 0.2f;
     for (const std::wstring& l : lines) {
-      text(l, rectF(tx, ly, panel.right - pad, ly + lhHelp), fit(l, sizeHelp, false, inner), false, hc);
+      text(l, rectF(tx, ly, panel.right - pad, ly + lhHelp), fit(l, sizeHelp, false, inner), false, hc,
+           rtl ? kAlignTrailing : kAlignLeading);
       ly += lhHelp * 0.95f;
     }
   }
