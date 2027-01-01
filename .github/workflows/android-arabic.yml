@@ -1,0 +1,50 @@
+name: Android Arabic APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" \
+            "ndk;28.2.13676358" "cmake;3.31.6"
+
+      - name: Download SDL2 source required by CMake
+        run: |
+          curl -fL --retry 3 -o /tmp/SDL2-2.32.10.zip \
+            https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.zip
+          echo "12b2dc2eb8f2836100a7916b5d394a0c82f1f7e32693f95f98305403af242f08  /tmp/SDL2-2.32.10.zip" | sha256sum -c -
+          unzip -q /tmp/SDL2-2.32.10.zip -d /tmp
+          mkdir -p third_party
+          mv /tmp/SDL2-2.32.10 third_party/SDL2-2.32.10-src
+
+      - name: Build release APK
+        run: |
+          chmod +x android/gradlew
+          ./android/gradlew -p android --no-daemon -ParabicBuild=true assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarioAllStars-Arabic-Android
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

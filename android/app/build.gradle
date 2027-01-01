@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+}
+
+// release signing: android/keystore.properties + its keystore (kept out of the repository)
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+// Super Mario World on its own (gradlew -PsmwOnly, or smwOnly=true in gradle.properties; see src/app/edition.h):
+// an application of its own, installed beside the collection, with its own name, icon and version
+def smwOnly = project.hasProperty('smwOnly')
+// The Arabic build gets a separate package ID so it can be installed beside the original APK.
+def arabicBuild = project.hasProperty('arabicBuild')
+
+android {
+    namespace 'com.darhkfox.allstars'
+    compileSdk 34
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        def baseApplicationId = smwOnly ? 'com.darhkfox.marioworld' : 'com.darhkfox.allstars'
+        applicationId arabicBuild ? baseApplicationId + '.arabic' : baseApplicationId
+        minSdk 23
+        targetSdk 34
+        versionCode smwOnly ? 1 : 5
+        versionName smwOnly ? '1.0' : '1.2.1'
+        ndk {
+            // Include 32-bit ARM for older Android TVs as well as current 64-bit devices.
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+        }
+        if (smwOnly) {
+            externalNativeBuild {
+                cmake {
+                    arguments '-DSMAS_SMW_ONLY=ON'
+                }
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.31.6'
+        }
+    }
+
+    sourceSets {
+        main {
+            // SDL's Java side (SDLActivity and friends) straight from its source
+            java.srcDirs = ['src/main/java', '../../third_party/SDL2-2.32.10-src/android-project/app/src/main/java']
+            // the launcher title's font (Luckiest Guy, Apache 2.0) and its licence
+            assets.srcDirs = ['../../third_party/fonts']
+            if (smwOnly) res.srcDirs = ['src/smw/res']
+        }
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // (without the release keystore: the debug key, as the debug builds, so it
+            // installs and updates over them; the native code optimised either way)
+            signingConfig keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
