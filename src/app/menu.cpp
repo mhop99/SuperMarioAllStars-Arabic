@@ -1200,14 +1200,22 @@ void Menu::draw(int w, int h, float anim) {
         break;
     }
     if (retro && sel) col = vcol = rgb(kRetroGold, a);
+    // In Arabic rows, reserve a dedicated left-hand lane for values/choices.
+    // Keep the label on the right so the two never overlap.
+    if (rtl && !val.empty()) valRoom = std::max(valRoom, std::min(inner * 0.52f, measure(val, sizeBody, false) + pad));
     float labelRoom = rtl ? (panel.right - pad - tx - valRoom - pad * 0.5f)
                           : (vx - lx - valRoom - (val.empty() ? 0.0f : measure(val, sizeBody, false) + pad * 0.5f));
     float labelSize = fit(label, sizeBody, sel, std::max(labelRoom, (rtl ? inner : (vx - lx)) * 0.3f));
     if (rtl) text(label, rectF(tx + valRoom + pad * 0.5f, ry, panel.right - pad, ry + row), labelSize, sel, col, kAlignTrailing);
     else text(label, rectF(lx, ry, vx, ry + row), labelSize, sel, col);
     if (!val.empty()) {
-      float room = std::max(vx - lx - measure(label, labelSize, sel) - pad * 0.5f, (vx - lx) * 0.25f);
-      text(val, rr, fit(val, sizeBody, false, room), false, vcol, kAlignTrailing);
+      if (rtl) {
+        RectF valueRect = rectF(tx, ry, tx + valRoom - pad * 0.35f, ry + row);
+        text(val, valueRect, fit(val, sizeBody, false, valueRect.right - valueRect.left), false, vcol, kAlignLeading);
+      } else {
+        float room = std::max(vx - lx - measure(label, labelSize, sel) - pad * 0.5f, (vx - lx) * 0.25f);
+        text(val, rr, fit(val, sizeBody, false, room), false, vcol, kAlignTrailing);
+      }
     }
   }
   cv_->popClip();
