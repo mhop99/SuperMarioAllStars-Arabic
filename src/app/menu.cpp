@@ -1140,7 +1140,9 @@ void Menu::draw(int w, int h, float anim) {
           if (!note.empty() && room > w0 * 0.35f)
             text(note, rectF(left, ry, right, ry + row), sizeBody * std::min(1.0f, room / std::max(1.0f, w0)), false,
                  vcol, kAlignTrailing);
-          valRoom = std::max(valRoom, vx - left);
+          // Arabic layout: only reserve the switch lane; the old
+          // left-to-right calculation consumed almost the whole row.
+          if (!rtl) valRoom = std::max(valRoom, vx - left);
         }
         break;
       }
