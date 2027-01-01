@@ -88,6 +88,27 @@ const std::unordered_map<std::string, std::string>& arabicUiStrings() {
       {"All-Stars Luigi", "لويجي بنمط All-Stars"}, {"4:3 Autoscroll", "التمرير التلقائي 4:3"},
       {"Multiplayer", "اللعب الجماعي"}, {"Two-Player Co-op", "اللعب التعاوني للاعبين"},
       {"Bubbles", "فقاعات الحماية"}, {"Brothers Collide", "تصادم الأخوين"}, {"Double Items", "مضاعفة العناصر"},
+      {"Co-op: a brother left behind floats after the other in a bubble instead of being brought along; one "
+       "who loses a life comes back in one. L or R puts yourself in a bubble; B or A pops it, or the other "
+       "brother touching it. Off: as before.",
+       "في اللعب التعاوني: إذا تأخر أحد الأخوين، يطفو داخل فقاعة خلف الآخر بدلًا من سحبه إليه. ويعود داخل فقاعة "
+       "إذا خسر حياة. اضغط L أو R للدخول في فقاعة، وB أو A للخروج منها. تنفجر أيضًا إذا لمسها الأخ الآخر. عند الإيقاف "
+       "يعود السلوك كما كان."},
+      {"Co-op: landing on the other brother's head bounces you off it. In Super Mario Bros. 3"
+       ", Y picks him up: throw him, or let go; he jumps to wriggle free. Off: you pass through each "
+       "other.",
+       "في اللعب التعاوني: القفز على رأس الأخ الآخر يجعلك ترتد عنه. في Super Mario Bros. 3، اضغط Y لحمله؛ "
+       "يمكنك رميه أو تركه، وسيقفز ليحرر نفسه. عند الإيقاف يمر كل منكما عبر الآخر."},
+      {"Co-op: a block's power-up comes out twice, one for each brother: the second rises from "
+       "the block once the first is taken (Super Mario Bros., The Lost Levels and Super Mario "
+       "Bros. 3).",
+       "في اللعب التعاوني: يخرج العنصر من الكتلة مرتين، مرة لكل أخ. يظهر العنصر الثاني من الكتلة بعد أخذ الأول "
+       "في ألعاب Super Mario Bros. وThe Lost Levels وSuper Mario Bros. 3."},
+      {"Co-op: a block's mushroom, flower, feather, star, 1-up or Yoshi egg comes out a second "
+       "time once the first is taken (an egg once it hatches), one for each brother. Two "
+       "Yoshis at most. A midway gate makes both brothers big.",
+       "في اللعب التعاوني: تخرج من الكتلة فطر أو زهرة أو ريشة أو نجمة أو حياة إضافية أو بيضة يوشي مرة ثانية "
+       "بعد أخذ العنصر الأول، واحدة لكل أخ. الحد الأقصى يوشيان، وبوابة منتصف المرحلة تجعل الأخوين كبيرين."},
       {"Speed", "السرعة"}, {"Fast Forward", "تقديم سريع"}, {"Rewind", "إرجاع"},
       {"Hotkeys", "اختصارات التحكم"}, {"Menu", "القائمة"}, {"Save state", "حفظ الحالة"},
       {"Load state", "تحميل الحالة"}, {"Fullscreen", "ملء الشاشة"}, {"Screenshot", "لقطة شاشة"},
