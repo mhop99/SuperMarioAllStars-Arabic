@@ -301,7 +301,7 @@ public class SmasActivity extends SDLActivity {
         bitmap.copyPixelsToBuffer(row);
         byte[] all = row.array();
         for (int y = 0; y < h; y++) buf.put(all, y * bitmap.getRowBytes(), w);
-        meta[0] = Math.round(layout.getLineWidth() * 64.0f);
+        meta[0] = Math.round(layout.getLineWidth(0) * 64.0f);
         meta[1] = w;
         meta[2] = h;
         meta[3] = pad;
